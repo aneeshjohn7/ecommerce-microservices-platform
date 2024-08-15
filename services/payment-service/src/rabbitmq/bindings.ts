@@ -12,5 +12,17 @@ export async function setupBindings() {
     RoutingKeys.ORDER_CREATED
   );
 
+  await channel.bindQueue(
+    Queues.PAYMENT,
+    Exchanges.PAYMENT,
+    RoutingKeys.PAYMENT_COMPLETED
+  );
+
+  await channel.bindQueue(
+    Queues.PAYMENT,
+    Exchanges.PAYMENT,
+    RoutingKeys.PAYMENT_FAILED
+  );
+
   console.log("RabbitMQ bindings created");
 }
