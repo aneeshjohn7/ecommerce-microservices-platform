@@ -37,6 +37,7 @@ export async function startConsumer() {
         orderId: event.orderId,
       });
       
+      
 
       channel.ack(message);
     } catch (error) {
