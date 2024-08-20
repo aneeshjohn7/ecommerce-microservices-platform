@@ -2,6 +2,7 @@ import { getRabbitMQChannel } from "./connection";
 
 export const Queues = {
   ORDER: "order.queue",
+  PAYMENT: "payment.queue",
 };
 
 export async function setupQueues() {
@@ -11,5 +12,9 @@ export async function setupQueues() {
     durable: true,
   });
 
-  console.log("RabbitMQ order queues created");
+  await channel.assertQueue(Queues.PAYMENT, {
+    durable: true,
+  });
+
+  console.log("RabbitMQ payment queues created");
 }
