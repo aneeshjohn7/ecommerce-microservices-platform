@@ -36,12 +36,20 @@ export class PaymentService {
     });
 
   }
-
   async processPayment(paymentData: { orderId: string }) {
     
-    return this.paymentRepository.updatePaymentStatus({
+    // 1. Change payment status to PROCESSING
+    await this.paymentRepository.updatePaymentStatus({
       orderId: paymentData.orderId,
-      status: 'COMPLETED',
+      status: 'PROCESSING',
+    });
+
+    // 2. Simulate async payment processing delay
+    await new Promise(resolve => setTimeout(resolve, 2000)); // Simulate async payment processing delay
+
+    // 3. Change payment status to COMPLETED
+    return this.paymentRepository.completePayment({
+      orderId: paymentData.orderId,
     });
   }
 }   
