@@ -8,7 +8,7 @@ export class PaymentRepository {
         });
     }
     async updatePaymentStatus(updateData: { orderId: string; status: string }) {
-        // find payment id using order id
+        console.log('Updating payment status with data:', updateData);
         const existingPayment = await this.prisma.payment.findFirst({
             where: {
                 orderId: updateData.orderId,
@@ -29,4 +29,47 @@ export class PaymentRepository {
         });
 
     }
+    // creeate completePayment method using using Prisma $transaction and and create event for PAYMENT_COMPLETED
+    async completePayment(updateData: { orderId: string }) {
+        const existingPayment = await this.prisma.payment.findFirst({
+            where: {
+                orderId: updateData.orderId,
+            },
+        });
+
+        if (!existingPayment) {
+            throw new Error(`Payment with orderId ${updateData.orderId} not found`);
+        }
+
+        return this.prisma.$transaction(async (prisma) => {
+            const updatedPayment = await prisma.payment.update({
+                where: {
+                    id: existingPayment.id,
+                },
+                data: {
+                    status: 'COMPLETED',
+                },
+            });
+
+            await prisma.paymentEvent.create({
+                data: {
+                    paymentId: existingPayment.id,
+                    eventType: 'PAYMENT_COMPLETED',
+                    payload: {
+                        orderId: existingPayment.orderId,
+                        userId: existingPayment.userId,
+                        amount: existingPayment.amount,
+                        currency: existingPayment.currency,
+                        status: 'COMPLETED',
+                    },
+                    processed: false,
+                    createdAt: new Date(),
+                },
+            });
+
+            return updatedPayment;
+        });
+    }
+    
+
 }
