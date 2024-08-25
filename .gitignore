@@ -97,3 +97,6 @@ temp/
 .nx/cache/
 
 scripts/
+
+docs/
+.github
