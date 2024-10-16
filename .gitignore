@@ -97,6 +97,9 @@ temp/
 .nx/cache/
 
 scripts/
+agents/
 
 docs/
 .github
+
+**/coverage/
