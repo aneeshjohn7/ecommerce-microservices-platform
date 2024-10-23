@@ -1,5 +1,22 @@
-name: ecommerce-dev
+name: ecommerce-dev/
 services:
+  ################################
+  # Redis (Shared Caching)
+  ################################
+  redis:
+    image: redis:7-alpine
+    container_name: redis-dev
+    restart: unless-stopped
+    ports:
+      - '6379:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - microservices_network
+
   ################################
   # RabbitMQ (Shared Messaging)
   ################################
@@ -12,9 +29,14 @@ services:
       - '${RABBITMQ_MANAGEMENT_PORT:-15672}:15672'
     env_file:
       - .env.dev
+    healthcheck:
+      test: ['CMD', 'rabbitmq-diagnostics', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
     networks:
       - microservices_network
-      
+
   ################################
   # API Gateway Service
   ################################
@@ -55,9 +77,11 @@ services:
       NODE_ENV: dev
     env_file:
       - ./services/identity-service/.env.dev
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
     networks:
-      - microservices_network      
-    
+      - microservices_network
 
   ################################
   # Identity Database
@@ -106,7 +130,7 @@ services:
     build:
       context: ./services/catalog-service
       dockerfile: Dockerfile.dev
-    image: catalog-service:dev  
+    image: catalog-service:dev
     container_name: catalog-service-dev
     restart: unless-stopped
     env_file:
@@ -114,6 +138,9 @@ services:
     volumes:
       - ./services/catalog-service:/app
       - /app/node_modules
+    depends_on:
+      redis:
+        condition: service_healthy
     networks:
       - microservices_network
 
@@ -131,7 +158,7 @@ services:
     volumes:
       - catalog_db_data:/var/lib/postgresql/data
     networks:
-      - microservices_network   
+      - microservices_network
 
   ################################
   # Order Service
@@ -142,7 +169,7 @@ services:
     build:
       context: ./services/order-service
       dockerfile: Dockerfile.dev
-    image: order-service:dev  
+    image: order-service:dev
     container_name: order-service-dev
     restart: unless-stopped
     env_file:
@@ -151,7 +178,7 @@ services:
       - ./services/order-service:/app
       - /app/node_modules
     networks:
-      - microservices_network   
+      - microservices_network
 
   ################################
   # Order Database
@@ -167,7 +194,7 @@ services:
     volumes:
       - order_db_data:/var/lib/postgresql/data
     networks:
-      - microservices_network   
+      - microservices_network
 
   ################################
   # Payment Service
@@ -178,7 +205,7 @@ services:
     build:
       context: ./services/payment-service
       dockerfile: Dockerfile.dev
-    image: payment-service:dev  
+    image: payment-service:dev
     container_name: payment-service-dev
     restart: unless-stopped
     env_file:
@@ -187,7 +214,7 @@ services:
       - ./services/payment-service:/app
       - /app/node_modules
     networks:
-      - microservices_network        
+      - microservices_network
 
   ################################
   # Payment Database
@@ -203,8 +230,7 @@ services:
     volumes:
       - payment_db_data:/var/lib/postgresql/data
     networks:
-      - microservices_network   
-
+      - microservices_network
 
   ################################
   # Test Database for testing purposes
@@ -216,14 +242,13 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: mysecret
-      POSTGRES_DB: test_db    
+      POSTGRES_DB: test_db
     ports:
       - '5454:5432'
     volumes:
       - test_db_data:/var/lib/postgresql/data
     networks:
       - microservices_network
-                 
 
 ################################
 # Networks
