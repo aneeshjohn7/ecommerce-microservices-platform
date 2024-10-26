@@ -9,6 +9,7 @@ import { AuthController } from './controllers/auth.controller';
 import prisma from './config/database';
 import { ProfileService } from './services/profile.service';
 import { ProfileController } from './controllers/profile.controller';
+import { CacheService } from './services/cache.service';
 
 
 // Repositories
@@ -18,6 +19,8 @@ const userRoleRepository = new UserRoleRepository(prisma);
 const refreshTokenRepository = new RefreshTokenRepository(prisma);
 
 // Services
+const cacheService = new CacheService();
+
 const authService = new AuthService(
   userRepository,
   roleRepository,
@@ -28,7 +31,8 @@ const authService = new AuthService(
 const profileService = new ProfileService(
   userRepository,
   roleRepository,
-  userRoleRepository
+  userRoleRepository,
+  cacheService
 );
 
 
