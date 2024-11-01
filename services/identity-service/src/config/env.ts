@@ -8,8 +8,8 @@ export const config = {
     nodeEnv: process.env.NODE_ENV ?? 'dev',
   },
   rabbitmq: {
-    enable: process.env.ENABLE_RABBITMQ === 'true',
-    url: process.env.RABBITMQ_URL ?? 'amqp://rabbitmq:5672', 
+    enable: process.env.ENABLE_RABBITMQ,
+    url: process.env.RABBITMQ_URL, 
   },
   jwtConfig: { 
     accessTokenSecret: process.env.JWT_ACCESS_SECRET!,
